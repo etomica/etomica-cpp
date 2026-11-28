@@ -57,6 +57,7 @@ int main(int argc, char** argv) {
 
   }
   double temperature = Kelvin::toSim(temperatureK);
+  printf("%f \n", temperature);
   std::string compound_name = TraPPEParams::chemFormToString(TP.chemForm);
   std::string MBNrg_version = MBX_VERSION;
 
@@ -73,7 +74,6 @@ int main(int argc, char** argv) {
   bool isFlex = TP.isFlex && (TP.diagram.empty() || TP.diagram != "BC");
   printf("isFlex = %s\n", isFlex ? "true" : "false");
 
-  PotentialMolecularMBnrg potentialGroup;
   PotentialHS pHS(1000);
   PotentialMolecularAtomic pHSMolecule(TP.speciesList, pHS);
 
@@ -142,6 +142,7 @@ int main(int argc, char** argv) {
   double SStotalIntegral = 0;
   for (int l=0; l<steps; l++) sums[l]=SS[l]=0;
   FILE* file = fopen("75.xyz", "w");
+  FILE* file2 = fopen("75.energy", "w");
 
   for (int i=0; i < step; i++) {
     for (int j=0; j < intraSteps; j++) {
@@ -159,7 +160,7 @@ int main(int argc, char** argv) {
         printf("Error opening file!\n");
         return 1;
       }
-      fprintf(file, "%f\n0.0\n", maxDist);
+      fprintf(file, "6\n0.0\n");
       fprintf(file, "C %f %f %f \n", targetBox.getAtomPosition(0)[0], targetBox.getAtomPosition(0)[1], targetBox.getAtomPosition(0)[2]);
       fprintf(file, "O %f %f %f \n", targetBox.getAtomPosition(1)[0], targetBox.getAtomPosition(1)[1], targetBox.getAtomPosition(1)[2]);
       fprintf(file, "O %f %f %f \n", targetBox.getAtomPosition(2)[0], targetBox.getAtomPosition(2)[1], targetBox.getAtomPosition(2)[2]);
@@ -168,6 +169,10 @@ int main(int argc, char** argv) {
       fprintf(file, "O %f %f %f \n", targetBox.getAtomPosition(4)[0], targetBox.getAtomPosition(4)[1], targetBox.getAtomPosition(4)[2]);
       fprintf(file, "O %f %f %f \n", targetBox.getAtomPosition(5)[0], targetBox.getAtomPosition(5)[1], targetBox.getAtomPosition(5)[2]);
       double value = targetClusterTraPPE0->getValues()[0]; //integrand
+      double energy = potentialGroupTarget.u(targetBox, 0, 1);
+      double MayerfromCluster = -2*value;
+      double MayerMBnrg = exp(-energy/(temperature))-1;
+      fprintf(file2, "%f %f \n", energy, MayerMBnrg);
       sums[k]+=value;
       double fac = (k==0||k==steps-1)?0.5:1;
       thisIntegral +=fac*value*4*M_PI*x2*x2*stepSize;
@@ -177,10 +182,12 @@ int main(int argc, char** argv) {
     }
     totalIntegral +=thisIntegral;
     SStotalIntegral += thisIntegral*thisIntegral;
-    printf("%d steps have finished\n", i+1);
+    if ((i+1) % 1000 == 0)printf("%d steps have finished\n", i+1);
 
   }
   fclose(file);
+  fclose(file2);
+
   for (int k=0;k<steps;k++)
   {
     SS[k]*=step;

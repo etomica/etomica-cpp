@@ -62,7 +62,7 @@ protected:
 public:
   PotentialMolecularMBnrg();
   virtual ~PotentialMolecularMBnrg();
-  double u(Box& box, int iFirstAtom, int jFirstAtom);
+  double u(Box& box, int iMolecule, int jMolecule);
 
 };
 
