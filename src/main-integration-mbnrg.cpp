@@ -156,10 +156,6 @@ int main(int argc, char** argv) {
 
       double disp1[3] = {-targetBox.getAtomPosition(0)[0],-targetBox.getAtomPosition(0)[1] , -targetBox.getAtomPosition(0)[2]};
       for (int a=0; a<3; a++ )for (int m=0; m<3; m++)targetBox.getAtomPosition(a)[m]+=disp1[m];
-      if (file == nullptr) {
-        printf("Error opening file!\n");
-        return 1;
-      }
       fprintf(file, "6\n0.0\n");
       fprintf(file, "C %f %f %f \n", targetBox.getAtomPosition(0)[0], targetBox.getAtomPosition(0)[1], targetBox.getAtomPosition(0)[2]);
       fprintf(file, "O %f %f %f \n", targetBox.getAtomPosition(1)[0], targetBox.getAtomPosition(1)[1], targetBox.getAtomPosition(1)[2]);

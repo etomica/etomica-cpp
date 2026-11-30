@@ -3,20 +3,20 @@
 #include "unit.h"
 #include "vector.h"
 
-PotentialMolecularMBnrg::PotentialMolecularMBnrg() : pot("co2_archive", "co2_archive"), grad(9, 0), chg(6, 0), chggrad(6, 0), pol(6, 0), polfac(6, 0)
+PotentialMolecularMBnrg::PotentialMolecularMBnrg() : pot("co2", "co2"), grad(9, 0), chg(6, 0), chggrad(6, 0), pol(6, 0), polfac(6, 0)
 {
     xyz1 = (double*)malloc(sizeof(double) * 3 * 3);
     xyz2 = (double*)malloc(sizeof(double) * 3 * 3);
     vector<double> sys_xyz(6*3, 0.0);
     nlohmann::json monomers_j_{};
     vector<size_t> first_index = {0, 0};
-    systools::SetCharges(sys_xyz, chg, "co2_archive", 2, 3, 0, chggrad, monomers_j_);
-    systools::SetPolfac(polfac, "co2_archive", 2, 3, 0, monomers_j_);
-    systools::SetPol(pol, "co2_archive", 2, 3, 0, monomers_j_);
+    systools::SetCharges(sys_xyz, chg, "co2", 2, 3, 0, chggrad, monomers_j_);
+    systools::SetPolfac(polfac, "co2", 2, 3, 0, monomers_j_);
+    systools::SetPol(pol, "co2", 2, 3, 0, monomers_j_);
     vector<size_t> sites = {3, 3};
-    vector<string> mon_id = {"co2_archive", "co2_archive"};
+    vector<string> mon_id = {"co2", "co2"};
     vector<size_t> num_atoms = {3, 3};
-    vector<pair<string, size_t>> mon_type_count = {{"co2_archive", 2}};
+    vector<pair<string, size_t>> mon_type_count = {{"co2", 2}};
     vector<size_t> islocal = {1, 1};
     vector<int> tags = {0, 1};
     vector<double> edge_vectors;
@@ -24,7 +24,7 @@ PotentialMolecularMBnrg::PotentialMolecularMBnrg() : pot("co2_archive", "co2_arc
 
     electrostatics.Initialize(chg, chggrad, polfac, pol, sys_xyz, mon_id, sites, first_index, mon_type_count,
                                islocal, tags, false, 1E-16, 100, "iter", edge_vectors);
-    systools::SetC6LongRange(c6_lr, "co2_archive", 2, 3, 0, monomers_j_);
+    systools::SetC6LongRange(c6_lr, "co2", 2, 3, 0, monomers_j_);
 
 
     dispersion.Initialize(c6_lr, sys_xyz, mon_id, num_atoms, mon_type_count, islocal, false, edge_vectors);
@@ -99,6 +99,8 @@ double PotentialMolecularMBnrg::u(Box& box, int iMolecule, int jMolecule)
             printf("bad configuration at minDist %f", minDist);
             exit(0);
         }
+        printf("%e %e %e \n", disp_energy, elec_energy, energy2b);
+        exit(0);
     }
     return Energy::toSim(total_energy);
 }
